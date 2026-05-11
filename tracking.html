@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking - UT Bahan Ajar</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">UT Bahan Ajar</div>
+        <div class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="stok.html">Informasi Bahan Ajar</a>
+            <a href="tracking.html" class="active">Tracking Pengiriman</a>
+            <a href="index.html">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="glass-container">
+            <h2 class="mb-4">Tracking Pengiriman</h2>
+            <div class="search-box">
+                <input type="text" id="doInput" placeholder="Masukkan Nomor Delivery Order (Contoh: DO-12345, DO-54321)">
+                <button class="btn btn-primary" onclick="searchDO()">Cari</button>
+            </div>
+
+            <div id="trackingResult" class="tracking-result mt-4" style="display: none;">
+                <h3 class="mb-2">Hasil Pencarian: <span id="resDO" class="text-primary"></span></h3>
+                
+                <div class="tracking-details mb-4">
+                    <p><strong>Nama Mahasiswa:</strong> <span id="resNama"></span></p>
+                    <p><strong>Ekspedisi:</strong> <span id="resEkspedisi"></span></p>
+                    <p><strong>Tanggal Kirim:</strong> <span id="resTanggal"></span></p>
+                    <p><strong>Jenis Paket:</strong> <span id="resJenis"></span></p>
+                    <p><strong>Total Pembayaran:</strong> <span id="resTotal"></span></p>
+                </div>
+
+                <h4>Status Pengiriman: <span id="resStatusText" class="text-secondary"></span></h4>
+                <div class="progress-container mt-2">
+                    <div id="progressBar" class="progress-bar"></div>
+                </div>
+            </div>
+
+            <div id="notFoundMsg" class="mt-4 text-danger" style="display: none;">
+                Nomor Delivery Order tidak ditemukan. Coba cek kembali nomor yang Anda masukkan.
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        function searchDO() {
+            const doNumber = document.getElementById('doInput').value.trim();
+            const resultDiv = document.getElementById('trackingResult');
+            const notFoundMsg = document.getElementById('notFoundMsg');
+
+            if(dataTracking[doNumber]) {
+                const data = dataTracking[doNumber];
+                document.getElementById('resDO').innerText = doNumber;
+                document.getElementById('resNama').innerText = data.nama;
+                document.getElementById('resEkspedisi').innerText = data.ekspedisi;
+                document.getElementById('resTanggal').innerText = data.tanggalKirim;
+                document.getElementById('resJenis').innerText = data.jenisPaket;
+                document.getElementById('resTotal').innerText = data.totalPembayaran;
+                document.getElementById('resStatusText').innerText = data.statusText;
+                
+                document.getElementById('progressBar').style.width = '0%';
+                
+                // Animate progress bar
+                setTimeout(() => {
+                    document.getElementById('progressBar').style.width = data.status + '%';
+                    
+                    const pBar = document.getElementById('progressBar');
+                    if(data.status === 100) {
+                        pBar.style.background = 'var(--success)';
+                    } else {
+                        pBar.style.background = 'linear-gradient(90deg, var(--primary), var(--secondary))';
+                    }
+                }, 100);
+
+                resultDiv.style.display = 'block';
+                notFoundMsg.style.display = 'none';
+            } else {
+                resultDiv.style.display = 'none';
+                if(doNumber !== "") {
+                    notFoundMsg.style.display = 'block';
+                } else {
+                    notFoundMsg.style.display = 'none';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

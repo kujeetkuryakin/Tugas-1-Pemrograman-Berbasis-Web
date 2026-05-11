@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - UT Bahan Ajar Mutiara Suci</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">UT Bahan Ajar</div>
+        <div class="nav-links">
+            <a href="dashboard.html" class="active">Dashboard</a>
+            <a href="stok.html">Informasi Bahan Ajar</a>
+            <a href="tracking.html">Tracking Pengiriman</a>
+            <a href="index.html">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="glass-container welcome-card">
+            <h1 id="greetingText">Selamat Datang</h1>
+            <p class="text-muted mt-2">Selamat datang di Sistem Manajemen Bahan Ajar UT-Daerah.</p>
+        </div>
+
+        <div class="dashboard-grid mt-4">
+            <a href="stok.html" class="dashboard-card glass-container">
+                <h3>Informasi Bahan Ajar</h3>
+                <p class="text-muted mt-2">Lihat dan kelola stok bahan ajar.</p>
+            </a>
+            <a href="tracking.html" class="dashboard-card glass-container">
+                <h3>Tracking Pengiriman</h3>
+                <p class="text-muted mt-2">Lacak status pengiriman berdasarkan Delivery Order.</p>
+            </a>
+            <div class="dashboard-card glass-container">
+                <h3>Laporan</h3>
+                <ul class="mt-2 text-muted">
+                    <li>Monitoring Progress DO Bahan Ajar</li>
+                    <li>Rekap Bahan Ajar</li>
+                </ul>
+            </div>
+            <div class="dashboard-card glass-container">
+                <h3>Histori Transaksi</h3>
+                <p class="text-muted mt-2">Lihat histori transaksi bahan ajar di seluruh cabang.</p>
+            </div>
+        </div>
+
+        <div class="glass-container mt-4">
+            <h2 class="mb-4">Tracking Pengiriman</h2>
+            <div class="search-box">
+                <input type="text" id="doInput" placeholder="Masukkan Nomor Delivery Order (Contoh: DO-12345, DO-54321)">
+                <button class="btn btn-primary" onclick="searchDO()">Cari</button>
+            </div>
+
+            <div id="trackingResult" class="tracking-result mt-4" style="display: none;">
+                <h3 class="mb-2">Hasil Pencarian: <span id="resDO" class="text-primary"></span></h3>
+                
+                <div class="tracking-details mb-4">
+                    <p><strong>Nama Mahasiswa:</strong> <span id="resNama"></span></p>
+                    <p><strong>Ekspedisi:</strong> <span id="resEkspedisi"></span></p>
+                    <p><strong>Tanggal Kirim:</strong> <span id="resTanggal"></span></p>
+                    <p><strong>Jenis Paket:</strong> <span id="resJenis"></span></p>
+                    <p><strong>Total Pembayaran:</strong> <span id="resTotal"></span></p>
+                </div>
+
+                <h4>Status Pengiriman: <span id="resStatusText" class="text-secondary"></span></h4>
+                <div class="progress-container mt-2">
+                    <div id="progressBar" class="progress-bar"></div>
+                </div>
+            </div>
+
+            <div id="notFoundMsg" class="mt-4 text-danger" style="display: none;">
+                Nomor Delivery Order tidak ditemukan. Coba cek kembali nomor yang Anda masukkan.
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        function setGreeting() {
+            const hour = new Date().getHours();
+            let greeting = 'Selamat Malam';
+            
+            if (hour >= 5 && hour < 11) {
+                greeting = 'Selamat Pagi';
+            } else if (hour >= 11 && hour < 15) {
+                greeting = 'Selamat Siang';
+            } else if (hour >= 15 && hour < 18) {
+                greeting = 'Selamat Sore';
+            }
+
+            document.getElementById('greetingText').innerText = `${greeting}, Admin!`;
+        }
+
+        window.onload = setGreeting;
+
+        function searchDO() {
+            const doNumber = document.getElementById('doInput').value.trim();
+            const resultDiv = document.getElementById('trackingResult');
+            const notFoundMsg = document.getElementById('notFoundMsg');
+
+            if(dataTracking[doNumber]) {
+                const data = dataTracking[doNumber];
+                document.getElementById('resDO').innerText = doNumber;
+                document.getElementById('resNama').innerText = data.nama;
+                document.getElementById('resEkspedisi').innerText = data.ekspedisi;
+                document.getElementById('resTanggal').innerText = data.tanggalKirim;
+                document.getElementById('resJenis').innerText = data.jenisPaket;
+                document.getElementById('resTotal').innerText = data.totalPembayaran;
+                document.getElementById('resStatusText').innerText = data.statusText;
+                
+                document.getElementById('progressBar').style.width = '0%';
+                
+                // Animate progress bar
+                setTimeout(() => {
+                    document.getElementById('progressBar').style.width = data.status + '%';
+                    
+                    const pBar = document.getElementById('progressBar');
+                    if(data.status === 100) {
+                        pBar.style.background = 'var(--success)';
+                    } else {
+                        pBar.style.background = 'linear-gradient(90deg, var(--primary), var(--secondary))';
+                    }
+                }, 100);
+
+                resultDiv.style.display = 'block';
+                notFoundMsg.style.display = 'none';
+            } else {
+                resultDiv.style.display = 'none';
+                if(doNumber !== "") {
+                    notFoundMsg.style.display = 'block';
+                } else {
+                    notFoundMsg.style.display = 'none';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

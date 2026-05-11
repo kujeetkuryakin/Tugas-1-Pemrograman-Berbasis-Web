@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stok Bahan Ajar - UT Bahan Ajar</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">UT Bahan Ajar</div>
+        <div class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="stok.html" class="active">Informasi Bahan Ajar</a>
+            <a href="tracking.html">Tracking Pengiriman</a>
+            <a href="index.html">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="glass-container">
+            <div class="flex-between mb-4">
+                <h2>Informasi Stok Bahan Ajar</h2>
+                <button class="btn btn-primary" onclick="openModal('addStokModal')">+ Tambah Stok Baru</button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="stok-table w-100">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Kode Bahan Ajar</th>
+                            <th>Nama Mata Kuliah</th>
+                            <th>Stok Tersedia</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stokTableBody">
+                        <!-- Data will be populated here by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Add Stok -->
+    <div id="addStokModal" class="modal">
+        <div class="modal-content glass-container">
+            <span class="close" onclick="closeModal('addStokModal')">&times;</span>
+            <h2>Tambah Stok Baru</h2>
+            <form id="addStokForm" class="mt-4">
+                <div class="form-group">
+                    <label>Kode Bahan Ajar</label>
+                    <input type="text" id="newKode" required placeholder="Contoh: ISIP4130">
+                </div>
+                <div class="form-group">
+                    <label>Nama Mata Kuliah</label>
+                    <input type="text" id="newNama" required placeholder="Contoh: Pengantar Ilmu Hukum">
+                </div>
+                <div class="form-group">
+                    <label>Jumlah Stok</label>
+                    <input type="number" id="newStok" required placeholder="0" min="0">
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mt-2">Simpan</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        function renderTable() {
+            const tbody = document.getElementById('stokTableBody');
+            tbody.innerHTML = '';
+            
+            dataBahanAjar.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><span class="badge">${item.kode}</span></td>
+                    <td>${item.nama}</td>
+                    <td><strong>${item.stok}</strong></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Initial render
+        window.onload = renderTable;
+
+        // Add new row logic
+        document.getElementById('addStokForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const kode = document.getElementById('newKode').value;
+            const nama = document.getElementById('newNama').value;
+            const stok = document.getElementById('newStok').value;
+
+            dataBahanAjar.push({
+                kode: kode,
+                nama: nama,
+                stok: parseInt(stok)
+            });
+
+            renderTable();
+            closeModal('addStokModal');
+            this.reset();
+        });
+
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
