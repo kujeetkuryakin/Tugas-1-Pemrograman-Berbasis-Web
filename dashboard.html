@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - UT Bahan Ajar Mutiara Suci</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
     <nav class="navbar">
         <div class="nav-brand">UT Bahan Ajar</div>
@@ -48,13 +50,14 @@
         <div class="glass-container mt-4">
             <h2 class="mb-4">Tracking Pengiriman</h2>
             <div class="search-box">
-                <input type="text" id="doInput" placeholder="Masukkan Nomor Delivery Order (Contoh: DO-12345, DO-54321)">
+                <input type="text" id="doInput"
+                    placeholder="Masukkan Nomor Delivery Order (Contoh: DO-12345, DO-54321)">
                 <button class="btn btn-primary" onclick="searchDO()">Cari</button>
             </div>
 
             <div id="trackingResult" class="tracking-result mt-4" style="display: none;">
                 <h3 class="mb-2">Hasil Pencarian: <span id="resDO" class="text-primary"></span></h3>
-                
+
                 <div class="tracking-details mb-4">
                     <p><strong>Nama Mahasiswa:</strong> <span id="resNama"></span></p>
                     <p><strong>Ekspedisi:</strong> <span id="resEkspedisi"></span></p>
@@ -80,7 +83,7 @@
         function setGreeting() {
             const hour = new Date().getHours();
             let greeting = 'Selamat Malam';
-            
+
             if (hour >= 5 && hour < 11) {
                 greeting = 'Selamat Pagi';
             } else if (hour >= 11 && hour < 15) {
@@ -99,7 +102,7 @@
             const resultDiv = document.getElementById('trackingResult');
             const notFoundMsg = document.getElementById('notFoundMsg');
 
-            if(dataTracking[doNumber]) {
+            if (dataTracking[doNumber]) {
                 const data = dataTracking[doNumber];
                 document.getElementById('resDO').innerText = doNumber;
                 document.getElementById('resNama').innerText = data.nama;
@@ -108,15 +111,14 @@
                 document.getElementById('resJenis').innerText = data.jenisPaket;
                 document.getElementById('resTotal').innerText = data.totalPembayaran;
                 document.getElementById('resStatusText').innerText = data.statusText;
-                
+
                 document.getElementById('progressBar').style.width = '0%';
-                
-                // Animate progress bar
+
                 setTimeout(() => {
                     document.getElementById('progressBar').style.width = data.status + '%';
-                    
+
                     const pBar = document.getElementById('progressBar');
-                    if(data.status === 100) {
+                    if (data.status === 100) {
                         pBar.style.background = 'var(--success)';
                     } else {
                         pBar.style.background = 'linear-gradient(90deg, var(--primary), var(--secondary))';
@@ -127,7 +129,7 @@
                 notFoundMsg.style.display = 'none';
             } else {
                 resultDiv.style.display = 'none';
-                if(doNumber !== "") {
+                if (doNumber !== "") {
                     notFoundMsg.style.display = 'block';
                 } else {
                     notFoundMsg.style.display = 'none';
@@ -136,4 +138,5 @@
         }
     </script>
 </body>
+
 </html>

@@ -4,83 +4,180 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - UT Bahan Ajar</title>
+    <title>UT Bahan Ajar Portal - Universitas Terbuka</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
 </head>
 
-<body class="login-body">
-    <div class="glass-container login-box">
-        <h1 class="text-center mb-2">UT Bahan Ajar</h1>
-        <p class="text-center text-muted mb-4">Silakan masuk ke akun Anda</p>
-
-        <form id="loginForm">
-            <div class="form-group">
-                <label for="email">Email</label>
-                <input type="email" id="email" required placeholder="admin@ut.ac.id">
+<body>
+    <div id="app">
+        <nav class="navbar">
+            <div class="nav-brand">UT Bahan Ajar</div>
+            <div class="nav-links">
+                <a href="index.html" class="active">Portal Utama</a>
+                <a href="stok.html">Stok Bahan Ajar</a>
+                <a href="tracking.html">Tracking Pengiriman DO</a>
             </div>
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" required placeholder="admin123">
+        </nav>
+
+        <div class="container mt-4">
+            <div class="glass-container welcome-card" style="margin-bottom: 2rem;">
+                <h1
+                    style="font-size: 2.25rem; font-weight: 700; background: linear-gradient(to right, #a5b4fc, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                    {{ greeting }}, Admin!
+                </h1>
+                <p class="text-muted mt-2" style="font-size: 1.1rem;">
+                    Selamat datang di Sistem Manajemen Pemesanan Bahan Ajar Universitas Terbuka. Silakan pilih layanan
+                    di bawah untuk mulai mengelola.
+                </p>
+                <div style="margin-top: 1.5rem; display: flex; gap: 1rem; align-items: center;">
+                    <span class="badge"
+                        style="background: rgba(99, 102, 241, 0.25); color: #c7d2fe; padding: 0.5rem 1rem;">
+                        Waktu Sistem: {{ systemTime }}
+                    </span>
+                    <span class="badge"
+                        style="background: rgba(16, 185, 129, 0.25); color: #34d399; padding: 0.5rem 1rem;">
+                        Status Sistem: Aktif & Sinkron
+                    </span>
+                </div>
             </div>
-            <button type="submit" class="btn btn-primary w-100 mt-2">Login</button>
-        </form>
 
-        <div class="login-links mt-4 text-center">
-            <button class="btn btn-link" onclick="openModal('lupaPasswordModal')">Lupa Password?</button>
-            <button class="btn btn-link" onclick="openModal('daftarModal')">Daftar Akun Baru</button>
+            <h2 class="mb-4" style="font-size: 1.5rem; font-weight: 600;">Ringkasan Data (Live Stats)</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Jenis Buku</div>
+                    <div class="stat-number text-primary">{{ stats.totalBooks }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Stok Aman</div>
+                    <div class="stat-number" style="color: #34d399;">{{ stats.aman }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Stok Kritis (Re-order)</div>
+                    <div class="stat-number text-warning">{{ stats.kritis }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Stok Kosong</div>
+                    <div class="stat-number text-danger">{{ stats.kosong }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Aktif DO Pengiriman</div>
+                    <div class="stat-number" style="color: #c084fc;">{{ stats.activeDOs }}</div>
+                </div>
+            </div>
+
+            <h2 class="mb-4" style="font-size: 1.5rem; font-weight: 600;">Layanan Pemesanan Bahan Ajar</h2>
+            <div class="dashboard-grid" style="margin-bottom: 3rem;">
+                <a href="stok.html" class="dashboard-card glass-container" style="padding: 2.5rem 2rem;">
+                    <div style="font-size: 2.5rem; margin-bottom: 1rem;">📦</div>
+                    <h3 style="font-size: 1.35rem; font-weight: 600; margin-bottom: 0.5rem; color: #a5b4fc;">
+                        Halaman Stok Bahan Ajar
+                    </h3>
+                    <p class="text-muted" style="line-height: 1.6; font-size: 0.95rem;">
+                        Pantau persediaan buku ajar di seluruh UPBJJ UT Daerah. Dilengkapi dengan filter wilayah
+                        dependen, status otomatis (Aman/Menipis/Kosong), serta form cepat untuk penambahan stok baru dan
+                        perubahan data secara langsung.
+                    </p>
+                    <div
+                        style="margin-top: 1.5rem; display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--primary);">
+                        Buka Manajemen Stok ➔
+                    </div>
+                </a>
+
+                <a href="tracking.html" class="dashboard-card glass-container" style="padding: 2.5rem 2rem;">
+                    <div style="font-size: 2.5rem; margin-bottom: 1rem;">🚚</div>
+                    <h3 style="font-size: 1.35rem; font-weight: 600; margin-bottom: 0.5rem; color: #c084fc;">
+                        Tracking Delivery Order (DO)
+                    </h3>
+                    <p class="text-muted" style="line-height: 1.6; font-size: 0.95rem;">
+                        Lacak posisi pengiriman bahan ajar untuk mahasiswa secara real-time. Buat Delivery Order baru
+                        dengan penomoran tergenerate otomatis, detail kalkulasi paket otomatis, dan pantau status
+                        perjalanan melalui diagram lini masa.
+                    </p>
+                    <div
+                        style="margin-top: 1.5rem; display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--secondary);">
+                        Buka Pelacakan DO ➔
+                    </div>
+                </a>
+            </div>
         </div>
     </div>
 
-    <!-- Modals -->
-    <div id="lupaPasswordModal" class="modal">
-        <div class="modal-content glass-container">
-            <span class="close" onclick="closeModal('lupaPasswordModal')">&times;</span>
-            <h2>Lupa Password</h2>
-            <p class="mt-2 text-muted">Masukkan email Anda untuk reset password.</p>
-            <input type="email" class="w-100 mt-2 mb-4" placeholder="Email Anda">
-            <button class="btn btn-primary w-100" onclick="closeModal('lupaPasswordModal')">Kirim Link Reset</button>
-        </div>
-    </div>
-
-    <div id="daftarModal" class="modal">
-        <div class="modal-content glass-container">
-            <span class="close" onclick="closeModal('daftarModal')">&times;</span>
-            <h2>Daftar Akun</h2>
-            <p class="mt-2 text-muted">Isi form di bawah untuk mendaftar.</p>
-            <input type="text" class="w-100 mt-2 mb-2" placeholder="Nama Lengkap">
-            <input type="email" class="w-100 mb-2" placeholder="Email">
-            <input type="password" class="w-100 mb-4" placeholder="Password">
-            <button class="btn btn-primary w-100" onclick="closeModal('daftarModal')">Daftar Sekarang</button>
-        </div>
-    </div>
-
-    <script src="js/script.js"></script>
     <script>
-        document.getElementById('loginForm').addEventListener('submit', function (e) {
-            e.preventDefault();
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
+        new Vue({
+            el: '#app',
+            data: {
+                greeting: 'Selamat Hari',
+                systemTime: '',
+                stats: {
+                    totalBooks: 4,
+                    aman: 2,
+                    kritis: 1,
+                    kosong: 1,
+                    activeDOs: 1
+                }
+            },
+            created() {
+                this.updateGreeting();
+                this.updateTime();
+                setInterval(this.updateTime, 1000);
+                this.loadStats();
+            },
+            methods: {
+                updateGreeting() {
+                    const hour = new Date().getHours();
+                    if (hour >= 5 && hour < 11) {
+                        this.greeting = 'Selamat Pagi';
+                    } else if (hour >= 11 && hour < 15) {
+                        this.greeting = 'Selamat Siang';
+                    } else if (hour >= 15 && hour < 18) {
+                        this.greeting = 'Selamat Sore';
+                    } else {
+                        this.greeting = 'Selamat Malam';
+                    }
+                },
+                updateTime() {
+                    const now = new Date();
+                    this.systemTime = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB';
+                },
+                loadStats() {
+                    try {
+                        const localStok = localStorage.getItem('ut_stok_data');
+                        const localTracking = localStorage.getItem('ut_tracking_data');
 
-            if (email === 'admin@ut.ac.id' && password === 'admin123') {
-                window.location.href = 'dashboard.html';
-            } else {
-                alert('email/password yang anda masukkan salah');
+                        let stok = [];
+                        if (localStok) {
+                            stok = JSON.parse(localStok);
+                        } else {
+                            stok = [
+                                { kode: "EKMA4116", qty: 28, safety: 20 },
+                                { kode: "EKMA4115", qty: 7, safety: 15 },
+                                { kode: "BIOL4201", qty: 12, safety: 10 },
+                                { kode: "FISIP4001", qty: 2, safety: 8 }
+                            ];
+                        }
+
+                        let trackingCount = 1;
+                        if (localTracking) {
+                            trackingCount = Object.keys(JSON.parse(localTracking)).length;
+                        }
+
+                        let total = stok.length;
+                        let aman = stok.filter(s => s.qty >= s.safety).length;
+                        let kosong = stok.filter(s => s.qty == 0).length;
+                        let kritis = total - aman - kosong;
+
+                        this.stats.totalBooks = total;
+                        this.stats.aman = aman;
+                        this.stats.kritis = kritis;
+                        this.stats.kosong = kosong;
+                        this.stats.activeDOs = trackingCount;
+                    } catch (e) {
+                        console.error('Error loading stats from local storage', e);
+                    }
+                }
             }
         });
-
-        function openModal(id) {
-            document.getElementById(id).style.display = 'flex';
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).style.display = 'none';
-        }
-
-        window.onclick = function (event) {
-            if (event.target.classList.contains('modal')) {
-                event.target.style.display = "none";
-            }
-        }
     </script>
 </body>
 
