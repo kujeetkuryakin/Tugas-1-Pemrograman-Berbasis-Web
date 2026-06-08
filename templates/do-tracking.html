@@ -1,0 +1,103 @@
+<div style="display:flex;flex-direction:column;gap:1.5rem">
+
+  <div class="glass-container">
+    <h2 class="mb-4" style="font-size:1.3rem;font-weight:600;color:#c084fc;display:flex;align-items:center;gap:0.5rem">
+      <span>🔍</span> Lacak Delivery Order
+    </h2>
+
+    <div class="search-box">
+      <input type="text" v-model="searchQuery" id="search-do"
+        placeholder="Masukkan Nomor DO atau NIM (Enter = cari, Esc = hapus)"
+        @keyup.enter="searchDO"
+        @keyup.esc="clearSearch">
+      <button class="btn btn-primary" @click="searchDO" id="btn-search-do">Lacak DO</button>
+    </div>
+    <p class="text-muted" style="font-size:0.78rem;margin-top:0.5rem">
+      Tekan <kbd>Enter</kbd> untuk mencari • Tekan <kbd>Esc</kbd> untuk menghapus pencarian
+    </p>
+
+    <div style="margin-top:1rem">
+      <span class="text-muted" style="font-size:0.8rem">Daftar DO Aktif (klik untuk lacak):</span>
+      <div class="do-tags">
+        <span v-for="(val, key) in tracking" :key="key"
+          class="do-tag" :class="{ active: key === activeDONumber }"
+          @click="quickSearch(key)">
+          {{ key }}
+        </span>
+        <span v-if="Object.keys(tracking).length === 0" class="text-muted" style="font-size:0.82rem">
+          Belum ada DO terdaftar.
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div v-if="searchError" class="glass-container text-center text-danger"
+    style="padding:2rem;border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.04);animation:fadeIn 0.3s ease">
+    <div style="font-size:2rem;margin-bottom:0.75rem">🔎</div>
+    <strong>DO tidak ditemukan!</strong>
+    <p class="text-muted" style="margin-top:0.5rem;font-size:0.875rem">
+      Nomor DO atau NIM <strong>"{{ searchQuery }}"</strong> tidak terdaftar di sistem.<br>
+      Periksa kembali format penulisan.
+    </p>
+  </div>
+
+  <div v-if="searchResult" class="glass-container" style="animation:fadeIn 0.3s ease">
+
+    <h3 style="font-size:1.1rem;font-weight:600;color:#a5b4fc;border-bottom:1px solid var(--border);padding-bottom:0.75rem;margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:center">
+      <span>Hasil: <strong class="text-primary">{{ activeDONumber }}</strong></span>
+      <span :class="['alert-badge', getStatusClass(searchResult.statusPersen)]" style="font-size:0.72rem">
+        {{ searchResult.statusText }}
+      </span>
+    </h3>
+
+    <div class="tracking-details">
+      <p><strong>NIM Penerima:</strong> <span style="color:var(--text-main)">{{ searchResult.nim }}</span></p>
+      <p><strong>Nama Mahasiswa:</strong> <span style="color:var(--text-main)">{{ searchResult.nama }}</span></p>
+      <p><strong>Ekspedisi:</strong> <span style="color:var(--text-main)">{{ searchResult.ekspedisi }}</span></p>
+      <p><strong>Tanggal Kirim:</strong> <span style="color:var(--text-main)">{{ formatDate(searchResult.tanggalKirim) }}</span></p>
+      <p><strong>Paket Buku:</strong> <span style="color:var(--text-main)">{{ searchResult.paket }}</span></p>
+      <p><strong>Total Pembayaran:</strong> <span style="color:#34d399;font-weight:600">Rp {{ formatNumber(searchResult.total) }}</span></p>
+    </div>
+
+    <h4 style="font-size:0.88rem;font-weight:600;margin-bottom:0.5rem">
+      Kemajuan Pengiriman: {{ searchResult.statusPersen }}%
+    </h4>
+    <div class="progress-container mb-4">
+      <div class="progress-bar"
+        :style="{ width: searchResult.statusPersen + '%', background: getProgressBarBg(searchResult.statusPersen) }">
+      </div>
+    </div>
+
+    <h4 style="font-size:0.88rem;font-weight:600;color:#cbd5e1;margin-bottom:0.25rem">🗺️ Riwayat Perjalanan Paket</h4>
+    <div class="timeline">
+      <div v-for="(step, idx) in searchResult.perjalanan" :key="idx"
+        class="timeline-item" :class="{ active: idx === searchResult.perjalanan.length - 1 }">
+        <div class="timeline-badge"></div>
+        <div class="timeline-content">
+          <span class="timeline-time">⏰ {{ step.waktu }}</span>
+          <div class="timeline-desc">{{ step.keterangan }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="add-progress-form" id="add-progress-section">
+      <h5>➕ Tambah Status Perjalanan Baru</h5>
+      <div class="grid-2-auto">
+        <div class="form-group" style="margin-bottom:0">
+          <input type="text" v-model="progressForm.keterangan" id="progress-keterangan"
+            placeholder="Contoh: Tiba di kantor tujuan: SURABAYA"
+            @keyup.enter="submitProgress">
+          <span v-if="progressError" class="form-error">{{ progressError }}</span>
+        </div>
+        <button type="button" class="btn btn-primary" @click="submitProgress" id="btn-add-progress"
+          style="white-space:nowrap">
+          ➕ Tambah Status
+        </button>
+      </div>
+      <p class="text-muted" style="font-size:0.76rem;margin-top:0.5rem">
+        Waktu akan diisi otomatis berdasarkan waktu lokal saat ini.
+      </p>
+    </div>
+  </div>
+
+</div>

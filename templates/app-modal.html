@@ -1,0 +1,6 @@
+<div class="modal" :style="{ display: show ? 'flex' : 'none' }">
+  <div class="modal-content glass-container" :style="{ maxWidth: maxWidth }">
+    <span class="close" @click="$emit('close')">&times;</span>
+    <slot></slot>
+  </div>
+</div>

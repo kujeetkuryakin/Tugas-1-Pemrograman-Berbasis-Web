@@ -1,0 +1,279 @@
+<div>
+
+  <div class="flex-between mb-4">
+    <div>
+      <h1 style="font-size:1.8rem;font-weight:700;color:#a5b4fc;">Informasi Stok Bahan Ajar</h1>
+      <p class="text-muted" style="margin-top:0.25rem">Kelola persediaan bahan ajar di seluruh cabang Universitas Terbuka Daerah.</p>
+    </div>
+    <button class="btn btn-primary" @click="openAddModal">+ Tambah Stok Baru</button>
+  </div>
+
+  <div class="stats-mini">
+    <div class="stat-mini-card">
+      <div class="stat-mini-num text-primary">{{ totalItems }}</div>
+      <div class="stat-mini-label">Total Jenis</div>
+    </div>
+    <div class="stat-mini-card">
+      <div class="stat-mini-num" style="color:#34d399">{{ amanCount }}</div>
+      <div class="stat-mini-label">Stok Aman</div>
+    </div>
+    <div class="stat-mini-card">
+      <div class="stat-mini-num text-warning">{{ menipisCount }}</div>
+      <div class="stat-mini-label">Menipis</div>
+    </div>
+    <div class="stat-mini-card">
+      <div class="stat-mini-num text-danger">{{ kosongCount }}</div>
+      <div class="stat-mini-label">Kosong</div>
+    </div>
+  </div>
+
+  <div class="filter-card">
+    <h3 style="font-size:0.95rem;font-weight:600;margin-bottom:1rem;color:#c7d2fe;">⚙️ Filter &amp; Pengurutan</h3>
+    <div class="filter-grid">
+
+      <div class="filter-item">
+        <label>Filter UT-Daerah</label>
+        <select v-model="filters.upbjj" id="filter-upbjj">
+          <option value="">-- Semua UT Daerah --</option>
+          <option v-for="u in upbjjList" :key="u" :value="u">{{ u }}</option>
+        </select>
+      </div>
+
+      <div class="filter-item" v-if="filters.upbjj" style="animation:fadeIn 0.3s ease">
+        <label>Filter Kategori</label>
+        <select v-model="filters.kategori" id="filter-kategori">
+          <option value="">-- Semua Kategori --</option>
+          <option v-for="k in kategoriList" :key="k" :value="k">{{ k }}</option>
+        </select>
+      </div>
+
+      <div class="filter-item">
+        <label>Urutkan Berdasarkan</label>
+        <select v-model="filters.sortBy" id="filter-sort">
+          <option value="default">-- Urutan Bawaan --</option>
+          <option value="judul">Judul Mata Kuliah</option>
+          <option value="qty">Jumlah Stok</option>
+          <option value="harga">Harga</option>
+        </select>
+      </div>
+
+      <div class="filter-item" style="justify-content:center">
+        <label class="filter-checkbox-label">
+          <input type="checkbox" v-model="filters.lowStockAlert" id="filter-low-stock">
+          <span>Tampilkan Butuh Re-order Saja</span>
+        </label>
+      </div>
+
+      <div class="filter-item">
+        <button class="filter-reset-btn" @click="resetFilters" id="btn-reset-filter">
+          🔄 Reset Filter
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass-container" style="padding:1.5rem">
+    <div class="table-responsive">
+      <table class="stok-table">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Kode &amp; Judul Mata Kuliah</th>
+            <th>Kategori</th>
+            <th>UT-Daerah</th>
+            <th>Lokasi Rak</th>
+            <th style="text-align:right">Harga</th>
+            <th style="text-align:right">Stok (Qty)</th>
+            <th style="text-align:right">Safety Stock</th>
+            <th style="text-align:center">Status</th>
+            <th style="text-align:center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(item, index) in filteredAndSortedStok" :key="item.kode" class="clickable-row">
+            <td style="color:var(--text-muted);width:40px">{{ index + 1 }}</td>
+            <td>
+              <span class="badge" style="display:inline-block;margin-bottom:0.25rem">{{ item.kode }}</span>
+              <div style="font-weight:600;font-size:0.9rem;margin-top:0.1rem">{{ item.judul }}</div>
+            </td>
+            <td><span style="font-size:0.82rem;color:#cbd5e1;background:rgba(255,255,255,0.04);padding:0.2rem 0.6rem;border-radius:4px">{{ item.kategori }}</span></td>
+            <td><span style="font-weight:500">{{ item.upbjj }}</span></td>
+            <td>
+              <code style="background:rgba(255,255,255,0.06);padding:0.2rem 0.45rem;border-radius:0.3rem;font-size:0.82rem">{{ item.lokasiRak }}</code>
+            </td>
+            <td style="text-align:right;font-weight:500;white-space:nowrap">Rp {{ formatNumber(item.harga) }}</td>
+            <td style="text-align:right;font-weight:700;font-size:0.95rem;white-space:nowrap"
+                :class="{'text-danger': item.qty === 0, 'text-warning': item.qty < item.safety && item.qty > 0}">
+              {{ item.qty }} buah
+            </td>
+            <td style="text-align:right;color:var(--text-muted);white-space:nowrap">{{ item.safety }} buah</td>
+
+            <td style="text-align:center" class="status-cell"
+                @mouseenter="hoverIndex = index"
+                @mouseleave="hoverIndex = null">
+              <status-badge :qty="item.qty" :safety="item.safety"></status-badge>
+              <div v-if="hoverIndex === index" class="catatan-tooltip" v-html="item.catatanHTML || '<em>Tidak ada catatan</em>'"></div>
+            </td>
+            <td style="text-align:center;white-space:nowrap">
+              <button class="btn-edit" @click="openEditModal(item)" :id="'btn-edit-' + item.kode">✏️ Edit</button>
+              <button class="btn-delete" @click="deleteItem(item)" :id="'btn-delete-' + item.kode">🗑️ Hapus</button>
+            </td>
+          </tr>
+          <tr v-if="filteredAndSortedStok.length === 0">
+            <td colspan="10" class="text-center text-muted" style="padding:3rem">
+              Tidak ada data bahan ajar yang memenuhi kriteria filter yang dipilih.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <app-modal :show="showAddModal" @close="closeAddModal" max-width="640px">
+    <h2 style="color:#a5b4fc;margin-bottom:0.4rem;font-size:1.3rem">📦 Tambah Stok Bahan Ajar Baru</h2>
+    <p class="text-muted" style="font-size:0.85rem;margin-bottom:1.5rem">Isi formulir di bawah ini. Semua field bertanda <span class="text-danger">*</span> wajib diisi. Tekan <kbd>Enter</kbd> untuk menyimpan.</p>
+    <hr class="section-divider">
+
+    <form @submit.prevent="submitAddForm">
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Kode Mata Kuliah <span class="text-danger">*</span></label>
+          <input type="text" v-model="newBook.kode" id="add-kode"
+            placeholder="Contoh: EKMA4116"
+            @input="newBook.kode = newBook.kode.toUpperCase()"
+            @keyup.enter="submitAddForm">
+          <span v-if="addErrors.kode" class="form-error">{{ addErrors.kode }}</span>
+        </div>
+        <div class="form-group">
+          <label>Nama Mata Kuliah <span class="text-danger">*</span></label>
+          <input type="text" v-model="newBook.judul" id="add-judul"
+            placeholder="Contoh: Pengantar Bisnis"
+            @keyup.enter="submitAddForm">
+          <span v-if="addErrors.judul" class="form-error">{{ addErrors.judul }}</span>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Kategori Mata Kuliah <span class="text-danger">*</span></label>
+          <select v-model="newBook.kategori" id="add-kategori">
+            <option value="">-- Pilih Kategori --</option>
+            <option v-for="k in kategoriList" :key="k" :value="k">{{ k }}</option>
+          </select>
+          <span v-if="addErrors.kategori" class="form-error">{{ addErrors.kategori }}</span>
+        </div>
+        <div class="form-group">
+          <label>UT-Daerah <span class="text-danger">*</span></label>
+          <select v-model="newBook.upbjj" id="add-upbjj">
+            <option value="">-- Pilih UT Daerah --</option>
+            <option v-for="u in upbjjList" :key="u" :value="u">{{ u }}</option>
+          </select>
+          <span v-if="addErrors.upbjj" class="form-error">{{ addErrors.upbjj }}</span>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Lokasi Rak <span class="text-danger">*</span></label>
+          <input type="text" v-model="newBook.lokasiRak" id="add-lokasi"
+            placeholder="Contoh: R1-A5" @keyup.enter="submitAddForm">
+          <span v-if="addErrors.lokasiRak" class="form-error">{{ addErrors.lokasiRak }}</span>
+        </div>
+        <div class="form-group">
+          <label>Harga (Rp) <span class="text-danger">*</span></label>
+          <input type="number" v-model.number="newBook.harga" id="add-harga"
+            placeholder="Contoh: 65000" min="0" @keyup.enter="submitAddForm">
+          <span v-if="addErrors.harga" class="form-error">{{ addErrors.harga }}</span>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Jumlah Stok Awal (Qty) <span class="text-danger">*</span></label>
+          <input type="number" v-model.number="newBook.qty" id="add-qty"
+            placeholder="0" min="0" @keyup.enter="submitAddForm">
+          <span v-if="addErrors.qty" class="form-error">{{ addErrors.qty }}</span>
+        </div>
+        <div class="form-group">
+          <label>Safety Stock <span class="text-danger">*</span></label>
+          <input type="number" v-model.number="newBook.safety" id="add-safety"
+            placeholder="Contoh: 15" min="0" @keyup.enter="submitAddForm">
+          <span v-if="addErrors.safety" class="form-error">{{ addErrors.safety }}</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Catatan Tambahan (Mendukung HTML)</label>
+        <input type="text" v-model="newBook.catatanHTML" id="add-catatan"
+          placeholder="Contoh: &lt;em&gt;Edisi Baru&lt;/em&gt;"
+          @keyup.enter="submitAddForm">
+      </div>
+      <div style="display:flex;gap:0.75rem;justify-content:flex-end;margin-top:1.5rem">
+        <button type="button" class="btn" style="background:rgba(255,255,255,0.05);color:var(--text-muted)" @click="closeAddModal">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btn-submit-add">💾 Simpan Buku</button>
+      </div>
+    </form>
+  </app-modal>
+
+  <app-modal :show="showEditModal" @close="closeEditModal" max-width="640px">
+    <h2 style="color:#c084fc;margin-bottom:0.4rem;font-size:1.3rem">✏️ Edit Data Stok Bahan Ajar</h2>
+    <p class="text-muted" style="font-size:0.85rem;margin-bottom:1.5rem">
+      Perbarui data inventori untuk kode <strong style="color:#a5b4fc">{{ editBook.kode }}</strong>.
+      Tekan <kbd>Enter</kbd> untuk menyimpan perubahan.
+    </p>
+    <hr class="section-divider">
+
+    <form @submit.prevent="submitEditForm">
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Kode Mata Kuliah (Read-Only)</label>
+          <input type="text" :value="editBook.kode" disabled readonly>
+        </div>
+        <div class="form-group">
+          <label>Nama Mata Kuliah <span class="text-danger">*</span></label>
+          <input type="text" v-model="editBook.judul" id="edit-judul"
+            placeholder="Judul Mata Kuliah" @keyup.enter="submitEditForm">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Kategori Mata Kuliah <span class="text-danger">*</span></label>
+          <select v-model="editBook.kategori" id="edit-kategori">
+            <option v-for="k in kategoriList" :key="k" :value="k">{{ k }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>UT-Daerah <span class="text-danger">*</span></label>
+          <select v-model="editBook.upbjj" id="edit-upbjj">
+            <option v-for="u in upbjjList" :key="u" :value="u">{{ u }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Lokasi Rak <span class="text-danger">*</span></label>
+          <input type="text" v-model="editBook.lokasiRak" id="edit-lokasi" @keyup.enter="submitEditForm">
+        </div>
+        <div class="form-group">
+          <label>Harga (Rp) <span class="text-danger">*</span></label>
+          <input type="number" v-model.number="editBook.harga" id="edit-harga" min="0" @keyup.enter="submitEditForm">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Jumlah Stok Terupdate (Qty) <span class="text-danger">*</span></label>
+          <input type="number" v-model.number="editBook.qty" id="edit-qty" min="0" @keyup.enter="submitEditForm">
+        </div>
+        <div class="form-group">
+          <label>Safety Stock <span class="text-danger">*</span></label>
+          <input type="number" v-model.number="editBook.safety" id="edit-safety" min="0" @keyup.enter="submitEditForm">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Catatan Tambahan (Mendukung HTML)</label>
+        <input type="text" v-model="editBook.catatanHTML" id="edit-catatan" @keyup.enter="submitEditForm">
+      </div>
+      <div style="display:flex;gap:0.75rem;justify-content:flex-end;margin-top:1.5rem">
+        <button type="button" class="btn" style="background:rgba(255,255,255,0.05);color:var(--text-muted)" @click="closeEditModal">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btn-submit-edit"
+          style="background:linear-gradient(135deg,#c084fc,#8b5cf6)">💾 Simpan Perubahan</button>
+      </div>
+    </form>
+  </app-modal>
+</div>

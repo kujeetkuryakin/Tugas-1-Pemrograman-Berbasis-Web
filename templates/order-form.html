@@ -1,0 +1,86 @@
+<div class="glass-container">
+  <h2 class="mb-4" style="font-size:1.3rem;font-weight:600;color:#a5b4fc;display:flex;align-items:center;gap:0.5rem">
+    <span>📝</span> Buat Delivery Order Baru
+  </h2>
+
+  <form @submit.prevent="submitDOForm">
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Nomor DO (Otomatis)</label>
+        <input type="text" :value="newDO.nomor" disabled readonly
+          id="do-nomor" style="font-weight:700;color:var(--secondary)!important">
+      </div>
+      <div class="form-group">
+        <label>Tanggal Kirim <span class="text-danger">*</span></label>
+        <input type="date" v-model="newDO.tanggalKirim" id="do-tanggal"
+          @keyup.enter="submitDOForm">
+        <span v-if="doErrors.tanggalKirim" class="form-error">{{ doErrors.tanggalKirim }}</span>
+        <span v-if="newDO.tanggalKirim" style="font-size:0.75rem;color:#a5b4fc;display:block;margin-top:0.3rem">
+          📅 {{ formattedTanggalKirim }}
+        </span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>NIM Mahasiswa <span class="text-danger">*</span></label>
+        <input type="text" v-model="newDO.nim" id="do-nim"
+          placeholder="Contoh: 04328912"
+          @input="newDO.nim = newDO.nim.replace(/\D/g, '')"
+          @keyup.enter="submitDOForm">
+        <span v-if="doErrors.nim" class="form-error">{{ doErrors.nim }}</span>
+      </div>
+      <div class="form-group">
+        <label>Nama Lengkap Mahasiswa <span class="text-danger">*</span></label>
+        <input type="text" v-model="newDO.nama" id="do-nama"
+          placeholder="Contoh: Muhammad Rafli"
+          @keyup.enter="submitDOForm">
+        <span v-if="doErrors.nama" class="form-error">{{ doErrors.nama }}</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Ekspedisi Pengiriman <span class="text-danger">*</span></label>
+        <select v-model="newDO.ekspedisi" id="do-ekspedisi">
+          <option value="">-- Pilih Ekspedisi --</option>
+          <option v-for="e in pengirimanList" :key="e.kode" :value="e.nama">{{ e.nama }}</option>
+        </select>
+        <span v-if="doErrors.ekspedisi" class="form-error">{{ doErrors.ekspedisi }}</span>
+      </div>
+      <div class="form-group">
+        <label>Paket Bahan Ajar <span class="text-danger">*</span></label>
+        <select v-model="newDO.paketKode" id="do-paket" @change="onPackageSelect">
+          <option value="">-- Pilih Paket --</option>
+          <option v-for="p in paket" :key="p.kode" :value="p.kode">
+            {{ p.kode }} — {{ p.nama }}
+          </option>
+        </select>
+        <span v-if="doErrors.paketKode" class="form-error">{{ doErrors.paketKode }}</span>
+      </div>
+    </div>
+
+    <div v-if="selectedPackageDetails" class="package-detail-box" id="do-package-detail">
+      <h5>📋 Detail Isi Paket: {{ selectedPackageDetails.nama }}</h5>
+      <ul>
+        <li v-for="course in selectedPackageDetails.items" :key="course.kode">
+          <strong>{{ course.kode }}</strong> — {{ course.judul }}
+        </li>
+      </ul>
+      <div style="margin-top:0.5rem;font-size:0.8rem;color:var(--text-muted)">
+        Lokasi UPBJJ Asal: <span style="color:var(--text-main);font-weight:500">{{ selectedPackageDetails.upbjj }}</span>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-top:1.25rem">
+      <label>Total Harga Paket</label>
+      <input type="text" :value="formattedTotalHarga" disabled readonly id="do-total"
+        style="font-weight:700;font-size:1.1rem;color:#34d399!important">
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100" style="font-size:1rem;padding:0.9rem;margin-top:0.5rem" id="btn-submit-do">
+      💾 Daftarkan Pengiriman DO
+    </button>
+  </form>
+</div>
